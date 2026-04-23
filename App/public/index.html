@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Grands Paquebots</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0a1f35;--card:#0f2d4a;--card2:#143556;--gold:#e8c97a;--gold2:#f5dfa0;--text:#e8f0f8;--text2:#7aa8c8;--border:#1e4060}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:Georgia,serif;color:var(--text)}
+#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+
+/* HEADER */
+.hdr{flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--border);padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:11px;padding-left:16px;padding-right:16px;display:flex;align-items:center;justify-content:space-between}
+.htitle{font-size:18px;font-weight:700;color:var(--gold)}
+.hsub{font-size:10px;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.lbtn{background:transparent;border:1px solid var(--border);border-radius:20px;padding:5px 13px;font-size:16px;cursor:pointer;color:var(--text)}
+
+/* TABS */
+.tabs{flex-shrink:0;display:flex;background:var(--bg);border-bottom:1px solid var(--border)}
+.tab{flex:1;padding:10px 0;text-align:center;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text2);cursor:pointer;border:none;background:transparent;border-bottom:2px solid transparent}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* MAIN scrollable */
+.main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+
+/* LIST */
+.sitem{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.sitem:active{background:var(--card)}
+.sthumb{width:76px;height:52px;flex-shrink:0;border-radius:7px;overflow:hidden;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px}
+.sthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sname{font-size:15px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smeta{font-size:11px;color:var(--gold);margin-top:3px}
+
+/* DETAIL */
+.dback{padding:11px 16px;border-bottom:1px solid var(--border)}
+.dback button{background:transparent;border:none;color:var(--gold);font-size:15px;cursor:pointer}
+.dhero{width:100%;height:210px;background:var(--card2);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:60px}
+.dhero img{width:100%;height:100%;object-fit:cover;display:block}
+.dhd{padding:14px 16px 12px;border-bottom:1px solid var(--border)}
+.dname{font-size:21px;font-weight:700;color:var(--gold2)}
+.dco{font-size:12px;color:var(--text2);margin-top:4px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;margin:14px 16px;overflow:hidden}
+.sc{background:var(--card);padding:12px 8px;text-align:center}
+.sv{font-size:15px;font-weight:700;color:var(--gold)}
+.sk{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-top:3px}
+.bdg{display:inline-block;background:#0a2540;color:#7ab0e8;font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:.8px;text-transform:uppercase;margin:0 16px 10px}
+.ddesc{padding:0 16px 14px;font-size:14px;line-height:1.75;color:var(--text)}
+.drl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin:0 16px 5px}
+.drv{font-size:13px;color:var(--gold);padding:0 16px 20px;line-height:1.7}
+
+/* QUIZ */
+.qwrap{padding:14px 16px}
+.qprog{font-size:11px;color:var(--text2);text-align:center;letter-spacing:1px;margin-bottom:12px}
+.qbox{width:100%;height:175px;background:var(--card2);border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:50px;margin-bottom:14px}
+.qbox img{width:100%;height:100%;object-fit:cover;display:block}
+.qq{font-size:16px;font-weight:600;color:var(--text);text-align:center;margin-bottom:18px;line-height:1.5}
+.qopts{display:flex;flex-direction:column;gap:9px}
+.qopt{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 14px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;font-family:Georgia,serif}
+.qopt.ok{background:#061a0f;border-color:#2a7040;color:#60d890}
+.qopt.ko{background:#1a0606;border-color:#702a2a;color:#d86060}
+.qopt.rv{background:#1a1604;border-color:#706020;color:#d0b840}
+.qnext{margin-top:14px;width:100%;background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:24px;padding:12px;font-size:14px;cursor:pointer;display:none;font-family:Georgia,serif}
+.qnext.on{display:block}
+.qres{text-align:center;padding:30px 0;display:none}
+.qres.on{display:block}
+.qscore{font-size:52px;font-weight:700;color:var(--gold)}
+.qslbl{font-size:13px;color:var(--text2);margin-top:8px}
+.qrestart{margin-top:22px;background:var(--gold);color:#1a0f00;border:none;border-radius:24px;padding:13px 36px;font-size:16px;font-weight:700;cursor:pointer;font-family:Georgia,serif}
+
+/* SETTINGS */
+.ovl{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.75);z-index:100;display:none}
+.ovl.on{display:block}
+.spanel{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-radius:18px 18px 0 0;border-top:1px solid var(--border);padding:18px 14px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow-y:auto;z-index:101}
+.sttl{font-size:15px;font-weight:700;color:var(--gold);text-align:center;margin-bottom:14px}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.acell{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.aico{width:52px;height:52px;border-radius:12px;background:var(--card2)}
+.albl{font-size:9px;color:var(--text2);text-align:center;line-height:1.3;max-width:60px}
+.sclose{width:100%;margin-top:16px;padding:12px;background:transparent;border:1px solid var(--border);color:var(--text2);border-radius:10px;cursor:pointer;font-size:14px;font-family:Georgia,serif}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hdr">
+    <div><div class="htitle" id="ht">&#x2693; Grands Paquebots</div><div class="hsub" id="hs">L&eacute;gendes de la Mer</div></div>
+    <button class="lbtn" onclick="tgl()" id="lb">&#x1F1EC;&#x1F1E7;</button>
+  </div>
+  <div class="tabs">
+    <button class="tab on" id="tbl" onclick="gt('list')"><span id="tl">Liste</span></button>
+    <button class="tab" id="tbq" onclick="gt('quiz')"><span id="tq">Quiz</span></button>
+    <button class="tab" id="tba" onclick="os()"><span id="ta">Nos apps</span></button>
+  </div>
+  <div class="main" id="main">
+    <div id="vl"><div id="lc"></div></div>
+    <div id="vd" style="display:none"><!-- rempli par od() --></div>
+    <div id="vq" style="display:none">
+      <div class="qwrap">
+        <div class="qres" id="qr"><div class="qscore" id="qs"></div><div class="qslbl" id="qsl"></div><button class="qrestart" onclick="sq()" id="qrb">Rejouer</button></div>
+        <div id="qa">
+          <div class="qprog" id="qp"></div>
+          <div class="qbox" id="qi">&#128674;</div>
+          <div class="qq" id="qq"></div>
+          <div class="qopts" id="qo"></div>
+          <button class="qnext" id="qn" onclick="nq()"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="ovl" onclick="cs()">
+  <div class="spanel" onclick="event.stopPropagation()">
+    <div class="sttl" id="stt">Nos applications</div>
+    <div class="agrid" id="ag"></div>
+    <button class="sclose" onclick="cs()" id="scb">Fermer</button>
+  </div>
+</div>
+
+<script>
+var WM='https://upload.wikimedia.org/wikipedia/commons/thumb/';
+function th(p,w){var fn=p.split('/').pop();return WM+p+'/'+w+'px-'+fn;}
+
+var S=[
+  {id:'titanic',name:'RMS Titanic',co:'White Star Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1912,en:1912,grt:'46\u202F328\u00A0t',ln:'269\u00A0m',era:'Belle \u00C9poque',img:'6/6d/RMS_Titanic_3_(cropped_to_ship).jpg',
+   fr:{d:"Le RMS Titanic, fleuron de la White Star Line, est le paquebot le plus c\u00E9l\u00E8bre de l\u2019histoire. Consid\u00E9r\u00E9 insubmersible, il heurta un iceberg lors de son voyage inaugural le 14 avril 1912 et coula en moins de trois heures, emportant 1\u202F514 personnes dans l\u2019Atlantique Nord.",r:'Southampton \u2192 Cherbourg \u2192 Queenstown \u2192 New York',b:'Trag\u00E9die 1912'},
+   en:{d:"RMS Titanic, flagship of White Star Line, is the most famous ocean liner in history. Deemed unsinkable, she struck an iceberg on her maiden voyage on 14 April 1912 and sank in under three hours, claiming 1,514 lives in the North Atlantic.",r:'Southampton \u2192 Cherbourg \u2192 Queenstown \u2192 New York',b:'Tragedy 1912'}},
+
+  {id:'lusitania',name:'RMS Lusitania',co:'Cunard Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1907,en:1915,grt:'31\u202F550\u00A0t',ln:'239\u00A0m',era:'Belle \u00C9poque',img:'d/d9/RMS_Lusitania_coming_into_port,_possibly_in_New_York,_1907-13-crop.jpg',
+   fr:{d:"Le RMS Lusitania, d\u00E9tenteur du Ruban Bleu, fut torpill\u00E9 par un sous-marin allemand le 7 mai 1915, tuant 1\u202F198 personnes dont 128 Am\u00E9ricains. Ce drame contribua directement \u00E0 l\u2019entr\u00E9e des \u00C9tats-Unis dans la Premi\u00E8re Guerre mondiale.",r:'Liverpool \u2192 Queenstown \u2192 New York',b:'Torpill\u00E9 1915'},
+   en:{d:"RMS Lusitania, Blue Riband holder, was torpedoed by a German submarine on 7 May 1915, killing 1,198 people including 128 Americans. This tragedy directly contributed to the United States entering World War I.",r:'Liverpool \u2192 Queenstown \u2192 New York',b:'Torpedoed 1915'}},
+
+  {id:'mauretania',name:'RMS Mauretania',co:'Cunard Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1907,en:1935,grt:'31\u202F938\u00A0t',ln:'240\u00A0m',era:'Belle \u00C9poque',img:'5/50/Mauretania_Under_Easy_Steam_off_the_Tyne.jpg',
+   fr:{d:"Le RMS Mauretania d\u00E9tint le Ruban Bleu pendant 22 ans cons\u00E9cutifs (1909\u20131929), exploit in\u00E9gal\u00E9. S\u0153ur du Lusitania, il fut le navire le plus rapide du monde pendant plus de deux d\u00E9cennies.",r:'Liverpool \u2192 Queenstown \u2192 New York',b:'Ruban Bleu 22 ans'},
+   en:{d:"RMS Mauretania held the Blue Riband for 22 consecutive years (1909\u20131929). Sister of Lusitania, she was the world\u2019s fastest ship for over two decades. Nicknamed the \u2018Grand Old Lady\u2019.",r:'Liverpool \u2192 Queenstown \u2192 New York',b:'Blue Riband 22 Years'}},
+
+  {id:'olympic',name:'RMS Olympic',co:'White Star Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1911,en:1935,grt:'46\u202F439\u00A0t',ln:'269\u00A0m',era:'Belle \u00C9poque',img:'1/18/Olympic_in_New_York_cropped.jpg',
+   fr:{d:"Navire jumeau du Titanic, le RMS Olympic eut paradoxalement une longue carri\u00E8re. Pendant la Premi\u00E8re Guerre mondiale, il coula un sous-marin allemand et transporta 200\u202F000 soldats. Surnom : \u00ABOld Reliable\u00BB.",r:'Southampton \u2192 Cherbourg \u2192 Queenstown \u2192 New York',b:'Jumeau du Titanic'},
+   en:{d:"Sister ship of Titanic, RMS Olympic paradoxically enjoyed a long career. During WWI she rammed a German submarine and transported 200,000 Allied soldiers. Nickname: \u2018Old Reliable\u2019.",r:'Southampton \u2192 Cherbourg \u2192 Queenstown \u2192 New York',b:"Titanic's Sister Ship"}},
+
+  {id:'britannic',name:'HMHS Britannic',co:'White Star Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1914,en:1916,grt:'48\u202F158\u00A0t',ln:'269\u00A0m',era:'Belle \u00C9poque',img:'4/48/HMHS_Britannic.jpg',
+   fr:{d:"Le HMHS Britannic, troisi\u00E8me navire de la classe Olympic, ne navigua jamais comme paquebot civil. R\u00E9quisitionn\u00E9 comme h\u00F4pital flottant, il coula en mer \u00C9g\u00E9e le 21 novembre 1916 apr\u00E8s avoir heurt\u00E9 une mine.",r:'Mer \u00C9g\u00E9e (service militaire)',b:'H\u00F4pital flottant'},
+   en:{d:"HMHS Britannic, third Olympic-class ship, never served as a civilian liner. Requisitioned as a hospital ship, she sank in the Aegean Sea on 21 November 1916 after striking a mine.",r:'Aegean Sea (military service)',b:'Hospital Ship'}},
+
+  {id:'bismarck',name:'SS Bismarck',co:'Hamburg America Line',fl:'\uD83C\uDDE9\uD83C\uDDEA',yr:1914,en:1946,grt:'56\u202F551\u00A0t',ln:'291\u00A0m',era:'Belle \u00C9poque',img:'2/2b/RMS_Majestic,_F._G._O._Stuart(cropped).jpg',
+   fr:{d:"Le SS Bismarck fut le plus grand navire du monde \u00E0 sa mise en service. C\u00E9d\u00E9 aux Britanniques apr\u00E8s la Premi\u00E8re Guerre mondiale, il devint le RMS Majestic sous pavillon Cunard White Star.",r:'Hambourg \u2192 Southampton \u2192 New York',b:'Plus grand du monde 1914'},
+   en:{d:"SS Bismarck was the world\u2019s largest ship at launch. Ceded to Britain after WWI, she became RMS Majestic under Cunard White Star.",r:'Hamburg \u2192 Southampton \u2192 New York',b:"World's Largest 1914"}},
+
+  {id:'viktoria',name:'SS Viktoria Luise',co:'Hamburg America Line',fl:'\uD83C\uDDE9\uD83C\uDDEA',yr:1901,en:1914,grt:'16\u202F703\u00A0t',ln:'189\u00A0m',era:'Belle \u00C9poque',img:'e/e6/SS_Deutschland_(1900).jpg',
+   fr:{d:"Le SS Viktoria Luise fut le premier paquebot con\u00E7u sp\u00E9cifiquement pour les croisi\u00E8res de plaisance, inaugurant un nouveau concept de voyage de luxe.",r:'Croisi\u00E8res M\u00E9diterran\u00E9e, Norv\u00E8ge, Antilles',b:'1\u1D49\u02B3 croisi\u00E8re luxe'},
+   en:{d:"SS Viktoria Luise was the first liner designed specifically for pleasure cruises, pioneering a new concept of luxury travel.",r:'Mediterranean, Norway, Caribbean cruises',b:'First Luxury Cruise'}},
+
+  {id:'france12',name:'SS France (1912)',co:'Cie G\u00E9n\u00E9rale Transatlantique',fl:'\uD83C\uDDEB\uD83C\uDDF7',yr:1912,en:1934,grt:'23\u202F666\u00A0t',ln:'217\u00A0m',era:'Belle \u00C9poque',img:'0/05/France_1912.jpg',
+   fr:{d:"Le SS France de 1912 fut le premier paquebot \u00E0 offrir un salon de premi\u00E8re classe s\u2019\u00E9tendant sur toute la largeur du navire, dans le style Louis XVI. Surnomm\u00E9 le \u00ABVersailles des mers\u00BB.",r:'Le Havre \u2192 New York',b:'Versailles des Mers'},
+   en:{d:"The 1912 SS France was the first liner with a grand first-class salon spanning the full ship width in Louis XVI style. Nicknamed the \u2018Versailles of the Seas\u2019.",r:'Le Havre \u2192 New York',b:'Versailles of the Seas'}},
+
+  {id:'normandie',name:'SS Normandie',co:'Cie G\u00E9n\u00E9rale Transatlantique',fl:'\uD83C\uDDEB\uD83C\uDDF7',yr:1935,en:1942,grt:'83\u202F423\u00A0t',ln:'313\u00A0m',era:'Art D\u00E9co',img:'9/9d/SS_Normandie_at_sea_view.JPG',
+   fr:{d:"Chef-d\u2019\u0153uvre de l\u2019Art d\u00E9co fran\u00E7ais, le SS Normandie remporta le Ruban Bleu d\u00E8s 1935. Son int\u00E9rieur somptueux en fit un palais flottant. R\u00E9quisitionn\u00E9 par les \u00C9tats-Unis, il p\u00E9rit dans un incendie \u00E0 New York en 1942.",r:'Le Havre \u2192 Southampton \u2192 New York',b:'Ruban Bleu 1935'},
+   en:{d:"A masterpiece of French Art Deco, SS Normandie won the Blue Riband in 1935. Her sumptuous interiors made her an incomparable floating palace. She perished in a fire in New York in 1942.",r:'Le Havre \u2192 Southampton \u2192 New York',b:'Blue Riband 1935'}},
+
+  {id:'idf',name:'SS \u00cele de France',co:'Cie G\u00E9n\u00E9rale Transatlantique',fl:'\uD83C\uDDEB\uD83C\uDDF7',yr:1927,en:1959,grt:'43\u202F153\u00A0t',ln:'241\u00A0m',era:'Art D\u00E9co',img:'a/a3/%C3%8Ele_de_France_at_sea.jpg',
+   fr:{d:"L\u2019\u00cele de France inaugura l\u2019Art d\u00E9co \u00E0 bord. En 1956, elle sauva h\u00E9ro\u00EFquement 735 survivants du naufrage de l\u2019Andrea Doria. L\u00E9gendaire pour son ambiance festive.",r:'Le Havre \u2192 Southampton \u2192 New York',b:'Art D\u00E9co pionni\u00E8re'},
+   en:{d:"\u00cele de France inaugurated Art Deco style on board. In 1956 she heroically rescued 735 survivors from the Andrea Doria sinking. Legendary for her festive atmosphere.",r:'Le Havre \u2192 Southampton \u2192 New York',b:'Art Deco Pioneer'}},
+
+  {id:'qm',name:'RMS Queen Mary',co:'Cunard Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1936,en:'1967',grt:'81\u202F237\u00A0t',ln:'310\u00A0m',era:'Art D\u00E9co',img:'4/4e/RMS_Queen_Mary_Long_Beach_January_2011_view.jpg',
+   fr:{d:"Le RMS Queen Mary domina l\u2019Atlantique dans les ann\u00E9es 1930\u201340. Pendant la guerre, il transporta jusqu\u2019\u00E0 16\u202F000 soldats par voyage : le \u00ABGrey Ghost\u00BB. Il est aujourd\u2019hui h\u00F4tel flottant \u00E0 Long Beach.",r:'Southampton \u2192 Cherbourg \u2192 New York',b:'Grey Ghost \u2013 WWII'},
+   en:{d:"RMS Queen Mary dominated the Atlantic in the 1930s\u201340s. During WWII she carried up to 16,000 soldiers per voyage, earning the nickname \u2018Grey Ghost\u2019. Now a floating hotel in Long Beach.",r:'Southampton \u2192 Cherbourg \u2192 New York',b:'Grey Ghost \u2013 WWII'}},
+
+  {id:'sovetsky',name:'SS Sovetskiy Soyuz',co:'Hamburg America Line',fl:'\uD83C\uDDE9\uD83C\uDDEA',yr:1922,en:1980,grt:'21\u202F131\u00A0t',ln:'191\u00A0m',era:'Entre-deux-guerres',img:'1/1c/Hansa_(Albert_Ballin).jpg',
+   fr:{d:"Construit sous le nom d\u2019Albert Ballin pour Hamburg America Line, ce paquebot fut saisi par l\u2019URSS apr\u00E8s la Seconde Guerre mondiale et rebaptis\u00E9 Sovetskiy Soyuz. Il navigua sous pavillon sovi\u00E9tique jusqu\u2019en 1980.",r:'Hambourg \u2192 New York, puis routes sovi\u00E9tiques',b:'Saisi par l\u2019URSS 1945'},
+   en:{d:"Built as Albert Ballin for Hamburg America Line, she was seized by the USSR after WWII and renamed Sovetskiy Soyuz. She sailed under the Soviet flag until 1980.",r:'Hamburg \u2192 New York, then Soviet routes',b:'Seized by USSR 1945'}},
+
+  {id:'arundel',name:'RMS Arundel Castle',co:'Union-Castle Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1921,en:1958,grt:'19\u202F118\u00A0t',ln:'196\u00A0m',era:'Entre-deux-guerres',img:'a/ab/SS_Arundel_Castle.jpg',
+   fr:{d:"Le RMS Arundel Castle fut le fleuron de la Union-Castle Line sur la ligne Cape Mail reliant Southampton au Cap. Apr\u00E8s avoir servi comme transport de troupes durant la guerre, il reprit la ligne iconique.",r:'Southampton \u2192 Le Cap (Cape Mail)',b:'Cape Mail Line'},
+   en:{d:"RMS Arundel Castle was the flagship of Union-Castle Line on the Cape Mail route linking Southampton to Cape Town. After WWII troopship service, she returned to the iconic route.",r:'Southampton \u2192 Cape Town (Cape Mail)',b:'Cape Mail Line'}},
+
+  {id:'bremen',name:'SS Bremen',co:'Norddeutscher Lloyd',fl:'\uD83C\uDDE9\uD83C\uDDEA',yr:1929,en:1941,grt:'51\u202F656\u00A0t',ln:'286\u00A0m',era:'Entre-deux-guerres',img:'c/c6/TS_Bremen.jpg',
+   fr:{d:"Le SS Bremen r\u00E9volutionna la conception navale avec son bulbe d\u2019\u00E9trave. En 1929, il arracha le Ruban Bleu \u00E0 la Mauretania, mettant fin \u00E0 22 ans de domination britannique. Incendi\u00E9 en 1941.",r:'Br\u00EAme \u2192 Southampton \u2192 Cherbourg \u2192 New York',b:'Ruban Bleu 1929'},
+   en:{d:"SS Bremen revolutionized naval design with her bulbous bow. In 1929 she wrested the Blue Riband from Mauretania, ending 22 years of British dominance. Burned in 1941.",r:'Bremen \u2192 Southampton \u2192 Cherbourg \u2192 New York',b:'Blue Riband 1929'}},
+
+  {id:'europa',name:'SS Europa',co:'Norddeutscher Lloyd',fl:'\uD83C\uDDE9\uD83C\uDDEA',yr:1930,en:1962,grt:'49\u202F746\u00A0t',ln:'286\u00A0m',era:'Entre-deux-guerres',img:'d/d7/Bundesarchiv_Bild_102-09251,_Hamburg,_Probefahrt_der_%22Europa%22.jpg',
+   fr:{d:"Le SS Europa, jumeau du Bremen, remporta le Ruban Bleu d\u00E8s son voyage inaugural en 1930. Apr\u00E8s la guerre, c\u00E9d\u00E9 \u00E0 la France comme r\u00E9parations, il devint le SS Lib\u00E9rt\u00E9.",r:'Br\u00EAme \u2192 Southampton \u2192 Cherbourg \u2192 New York',b:'Ruban Bleu 1930'},
+   en:{d:"SS Europa, twin of Bremen, won the Blue Riband on her maiden voyage in 1930. After WWII she was ceded to France as war reparations and became SS Libert\u00E9.",r:'Bremen \u2192 Southampton \u2192 Cherbourg \u2192 New York',b:'Blue Riband 1930'}},
+
+  {id:'rex',name:'SS Rex',co:'Italia Line',fl:'\uD83C\uDDEE\uD83C\uDDF9',yr:1932,en:1944,grt:'51\u202F062\u00A0t',ln:'268\u00A0m',era:'Entre-deux-guerres',img:'e/e0/Italian_liner_Rex.jpg',
+   fr:{d:"Le SS Rex fut le seul paquebot non britannique ni am\u00E9ricain \u00E0 remporter le Ruban Bleu (1933). Coul\u00E9 par l\u2019aviation alli\u00E9e en 1944 dans l\u2019Adriatique.",r:'G\u00EAnes \u2192 Barcelone \u2192 New York',b:'Ruban Bleu 1933'},
+   en:{d:"SS Rex was the only non-British or American liner to win the Blue Riband (1933). Sunk by Allied aircraft in 1944 in the Adriatic.",r:'Genoa \u2192 Barcelona \u2192 New York',b:'Blue Riband 1933'}},
+
+  {id:'qe',name:'RMS Queen Elizabeth',co:'Cunard Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1940,en:1972,grt:'83\u202F673\u00A0t',ln:'314\u00A0m',era:'Seconde Guerre',img:'d/d4/RMS_Queen_Elizabeth_at_Southampton_1967_(3).jpg',
+   fr:{d:"Le RMS Queen Elizabeth fut pendant 30 ans le plus grand paquebot du monde. En service secret durant la guerre, il transporta 750\u202F000 soldats alli\u00E9s. Incendi\u00E9 myst\u00E9rieusement \u00E0 Hong Kong en 1972.",r:'Southampton \u2192 Cherbourg \u2192 New York',b:'Plus grand du monde'},
+   en:{d:"RMS Queen Elizabeth was the world\u2019s largest liner for 30 years. In secret wartime service, she transported 750,000 Allied soldiers. Mysteriously set on fire in Hong Kong in 1972.",r:'Southampton \u2192 Cherbourg \u2192 New York',b:"World's Largest"}},
+
+  {id:'us',name:'SS United States',co:'United States Lines',fl:'\uD83C\uDDFA\uD83C\uDDF8',yr:1952,en:'D\u00E9sarm\u00E9',grt:'53\u202F329\u00A0t',ln:'302\u00A0m',era:'Apr\u00E8s-guerre',img:'8/8e/StateLibQld_1_169487_United_States_(ship).jpg',
+   fr:{d:"Le SS United States prit le Ruban Bleu en 1952 avec 35,59 n\u0153uds de moyenne, record jamais battu par un liner classique. Il est aujourd\u2019hui \u00E0 quai \u00E0 Philadelphie en attente de restauration.",r:'New York \u2192 Southampton \u2192 Le Havre \u2192 Bremerhaven',b:'Ruban Bleu imbattu'},
+   en:{d:"SS United States captured the Blue Riband in 1952 averaging 35.59 knots, a record never beaten. She is currently docked in Philadelphia awaiting restoration.",r:'New York \u2192 Southampton \u2192 Le Havre \u2192 Bremerhaven',b:'Unbeaten Blue Riband'}},
+
+  {id:'andrea',name:'SS Andrea Doria',co:'Italia Line',fl:'\uD83C\uDDEE\uD83C\uDDF9',yr:1953,en:1956,grt:'29\u202F083\u00A0t',ln:'212\u00A0m',era:'Apr\u00E8s-guerre',img:'3/3a/SS_Andrea_Doria.jpg',
+   fr:{d:"Le SS Andrea Doria coula apr\u00E8s une collision en juillet 1956. Malgr\u00E9 11 heures de naufrage, 1\u202F660 personnes surv\u00E9curent. L\u2019\u00E9pave est surnomm\u00E9e la \u00ABCath\u00E9drale des plongeurs\u00BB.",r:'G\u00EAnes \u2192 Cannes \u2192 Barcelone \u2192 New York',b:'Naufrage 1956'},
+   en:{d:"SS Andrea Doria sank after a collision in July 1956. Despite an 11-hour sinking, 1,660 survived. The wreck is nicknamed the \u2018Divers\u2019 Cathedral\u2019.",r:'Genoa \u2192 Cannes \u2192 Barcelona \u2192 New York',b:'Sinking 1956'}},
+
+  {id:'france62',name:'SS France (1962)',co:'Cie G\u00E9n\u00E9rale Transatlantique',fl:'\uD83C\uDDEB\uD83C\uDDF7',yr:1962,en:2008,grt:'66\u202F348\u00A0t',ln:'315\u00A0m',era:'Apr\u00E8s-guerre',img:'3/3c/SS_France_moored_in_Le_Havre,_1978_(cropped).jpg',
+   fr:{d:"Le SS France de 1962, le plus long paquebot du monde \u00E0 son lancement. Arr\u00eat\u00E9 en 1974, il devint le Norway, pionnier des croisi\u00E8res modernes. Coul\u00E9 en 2008.",r:'Le Havre \u2192 Southampton \u2192 New York',b:'Plus long du monde 1962'},
+   en:{d:"The 1962 SS France, the world\u2019s longest liner at launch. Laid up in 1974, she became the Norway, pioneer of modern cruising. Scuttled in 2008.",r:'Le Havre \u2192 Southampton \u2192 New York',b:"World's Longest 1962"}},
+
+  {id:'qm2',name:'RMS Queen Mary 2',co:'Cunard Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:2004,en:'En service',grt:'148\u202F528\u00A0t',ln:'345\u00A0m',era:'Contemporain',img:'b/b3/Queen_Mary_2_Boston_July_2015_01_(cropped).jpg',
+   fr:{d:"Le RMS Queen Mary 2, plus grand paquebot transatlantique jamais construit, assembl\u00E9 \u00E0 Saint-Nazaire. Seul navire assurant encore une ligne r\u00E9guli\u00E8re Europe\u2013New York.",r:'Southampton \u2192 Cherbourg \u2192 New York',b:'Construit \u00E0 Saint-Nazaire'},
+   en:{d:"RMS Queen Mary 2, the largest ocean liner ever built, assembled in Saint-Nazaire. The only ship still running a regular Europe\u2013New York service.",r:'Southampton \u2192 Cherbourg \u2192 New York',b:'Built in Saint-Nazaire'}},
+
+  {id:'michelangelo',name:'SS Michelangelo',co:'Italia Line',fl:'\uD83C\uDDEE\uD83C\uDDF9',yr:1965,en:1975,grt:'45\u202F911\u00A0t',ln:'276\u00A0m',era:'Apr\u00E8s-guerre',img:'f/f4/TN_Michelangelo_and_TN_Raffaello.jpg',
+   fr:{d:"Le SS Michelangelo et son jumeau Raffaello furent les derniers grands paquebots italiens. Reconnaissables \u00E0 leurs extraordinaires chemin\u00E9es en treillis, ils arriv\u00E8rent trop tard, vaincus par l\u2019aviation.",r:'G\u00EAnes \u2192 Naples \u2192 New York',b:'Dernier liner italien'},
+   en:{d:"SS Michelangelo and her twin Raffaello were the last great Italian liners. Recognizable by their lattice funnels, they arrived too late, defeated by aviation.",r:'Genoa \u2192 Naples \u2192 New York',b:'Last Italian Liner'}},
+
+  {id:'achille',name:'Achille Lauro',co:'Flotta Lauro',fl:'\uD83C\uDDEE\uD83C\uDDF9',yr:1947,en:1994,grt:'23\u202F629\u00A0t',ln:'192\u00A0m',era:'Apr\u00E8s-guerre',img:'b/bd/Achille39.jpg',
+   fr:{d:"L\u2019Achille Lauro est c\u00E9l\u00E8bre pour le d\u00E9tournement d\u2019octobre 1985 par le Front de lib\u00E9ration de la Palestine, durant lequel un passager am\u00E9ricain fut assassin\u00E9. Il coula en 1994 au large de la Somalie.",r:'M\u00E9diterran\u00E9e \u2192 Afrique du Sud \u2192 Australie',b:'D\u00E9tourn\u00E9 1985'},
+   en:{d:"Achille Lauro is famous for the hijacking by the PLF in October 1985, during which an American passenger was murdered. She sank in 1994 off Somalia after a fire.",r:'Mediterranean \u2192 South Africa \u2192 Australia',b:'Hijacked 1985'}},
+
+  {id:'australis',name:'SS Australis',co:'American Export Lines',fl:'\uD83C\uDDFA\uD83C\uDDF8',yr:1940,en:1978,grt:'34\u202F449\u00A0t',ln:'208\u00A0m',era:'Apr\u00E8s-guerre',img:'2/27/StateLibQld_1_133157_America_(ship).jpg',
+   fr:{d:"Construite sous le nom d\u2019America, ce paquebot devint l\u2019Australis et transporta des milliers d\u2019\u00E9migrants europ\u00E9ens vers l\u2019Australie dans les ann\u00E9es 1960\u201370.",r:'Europe \u2192 Australie (migration)',b:'Navire des \u00E9migrants'},
+   en:{d:"Built as America, she became Australis and transported thousands of European emigrants to Australia throughout the 1960s\u201370s.",r:'Europe \u2192 Australia (migration)',b:'Emigrants Ship'}},
+
+  {id:'marcopolo',name:'MS Marco Polo',co:'Orient Overseas Line',fl:'\uD83C\uDDF7\uD83C\uDDFA',yr:1965,en:2013,grt:'22\u202F080\u00A0t',ln:'176\u00A0m',era:'Apr\u00E8s-guerre',img:'e/e4/Marco_Polo_Helsinki_2008-08-22.jpg',
+   fr:{d:"Le MS Marco Polo, construit pour les lignes sovi\u00E9tiques sous le nom d\u2019Aleksandr Pushkin, fut transform\u00E9 en navire de croisi\u00E8re et explora les r\u00E9gions polaires durant 45 ans.",r:'Atlantique Nord, puis croisi\u00E8res mondiales',b:'45 ans de carri\u00E8re'},
+   en:{d:"MS Marco Polo, built as Aleksandr Pushkin for Soviet lines, was converted to a cruise ship and explored polar regions. Her 45-year career made her one of the most durable of the classic era.",r:'North Atlantic, then world cruises',b:'45-Year Career'}},
+
+  {id:'transvaal',name:'SS Transvaal Castle',co:'Union-Castle Line',fl:'\uD83C\uDDEC\uD83C\uDDE7',yr:1962,en:1977,grt:'32\u202F697\u00A0t',ln:'222\u00A0m',era:'Apr\u00E8s-guerre',img:'7/77/SS_Festivale_in_Barbados_-_1987-02-26.jpg',
+   fr:{d:"Le SS Transvaal Castle fut l\u2019un des derniers grands paquebots de la ligne du Cap. Vendu \u00E0 Carnival en 1977, il devint le Festivale, pionnier des croisi\u00E8res Cara\u00EFbes.",r:'Southampton \u2192 Le Cap (Cape Mail)',b:'Ligne du Cap'},
+   en:{d:"SS Transvaal Castle was one of the last great Cape route liners. Sold to Carnival in 1977, she became Festivale, a pioneer of Caribbean cruising.",r:'Southampton \u2192 Cape Town (Cape Mail)',b:'Cape Route'}},
+
+  {id:'queenanna',name:'SS Queen Anna Maria',co:'Greek Line',fl:'\uD83C\uDDEC\uD83C\uDDF7',yr:1956,en:1975,grt:'21\u202F716\u00A0t',ln:'185\u00A0m',era:'Apr\u00E8s-guerre',img:'8/83/Kobe_topaz01s3200.jpg',
+   fr:{d:"Le SS Queen Anna Maria, fleuron de la Greek Line, \u00E9tait r\u00E9put\u00E9 pour son hospitalit\u00E9 grecque et sa cuisine m\u00E9diterran\u00E9enne sur la liaison Pir\u00E9e\u2013New York.",r:'Pir\u00E9e \u2192 Naples \u2192 Barcelone \u2192 New York',b:'Greek Line'},
+   en:{d:"SS Queen Anna Maria, flagship of the Greek Line, was renowned for its warm Greek hospitality and Mediterranean cuisine on the Piraeus\u2013New York service.",r:'Piraeus \u2192 Naples \u2192 Barcelona \u2192 New York',b:'Greek Line'}},
+
+  {id:'carla',name:'MS Carla Costa',co:'Costa Line',fl:'\uD83C\uDDEE\uD83C\uDDF9',yr:1952,en:1983,grt:'18\u202F528\u00A0t',ln:'181\u00A0m',era:'Apr\u00E8s-guerre',img:'0/0b/Paquebot_%22Flandre%22.jpg',
+   fr:{d:"Construite sous le nom de Flandre pour la Compagnie G\u00E9n\u00E9rale Transatlantique, cette unit\u00E9 fut vendue \u00E0 Costa Line en 1968 et rebaptis\u00E9e Carla Costa. Elle participa \u00E0 l\u2019essor des croisi\u00E8res m\u00E9diterran\u00E9ennes.",r:'Antilles puis croisi\u00E8res M\u00E9diterran\u00E9e',b:'Ex-Flandre CGT'},
+   en:{d:"Built as Flandre for the Compagnie G\u00E9n\u00E9rale Transatlantique, she was sold to Costa Line in 1968 and renamed Carla Costa. She helped grow Mediterranean cruising in the 1970s.",r:'Caribbean then Mediterranean cruises',b:'Ex-Flandre CGT'}},
+];
+
+var APPS=[
+  {id:'6762370541',n:'\u00c9tats-Unis'},{id:'6762091681',n:'Bataille Navale'},
+  {id:'6762098486',n:'Familles Royales'},{id:'6762263227',n:'Leaders Europ\u00e9ens'},
+  {id:'6762346365',n:'Pays UE'},{id:'6762256169',n:'Pr\u00e9sidents US'},
+  {id:'6762076518',n:'Dames Checkers'},{id:'6761993002',n:'Com\u00e9die Fran\u00e7aise'},
+  {id:'6761769529',n:'Institut de France'},{id:'6761324444',n:'Pr\u00e9sidents FR'},
+  {id:'6761709149',n:'Basilique Saint-Denis'},{id:'6761685637',n:'Arbres de France'},
+  {id:'6761363063',n:'S\u00e9nat Paris'},{id:'6761656628',n:'Compositeurs'},
+  {id:'6761374601',n:'Mar\u00e9chaux Napol\u00e9on'},{id:'6761322546',n:'Rois de France'},
+  {id:'6761361079',n:'Assembl\u00e9e Paris'},{id:'6761335268',n:'Panth\u00e9on Paris'},
+  {id:'1483084001',n:'Belote Calc'},{id:'6760751055',n:'Cimeti\u00e8res Paris'},
+  {id:'1481989301',n:'Tarots Calc'},{id:'6761334922',n:'Acad\u00e9mie fran\u00e7aise'},
+  {id:'6761293938',n:'Sc\u00e8nes Paris'},{id:'6761271324',n:'MediSafe'},
+  {id:'6760617965',n:'MesRestaurants'},{id:'6760126279',n:'Cave Manager'},
+  {id:'6760890465',n:'Mus\u00e9es Paris'},{id:'6760929391',n:'Th\u00e9\u00e2tres Paris'},
+  {id:'6759219383',n:'Frigo Manager'},{id:'1475884625',n:'Toi ou Moi'},
+  {id:'6761421276',n:'Capitales Europe'},
+];
+
+var lang='fr',ctab='list',qships=[],qidx=0,qscore=0,qans=false;
+var TX={
+  fr:{ht:'\u2693 Grands Paquebots',hs:'L\u00e9gendes de la Mer',tl:'Liste',tq:'Quiz',ta:'Nos apps',bl:'Retour',rl:'Routes historiques',qq:'Quel est ce paquebot\u00a0?',qn:'Question suivante \u2192',qres:'Score final',qrb:'Rejouer',sp:['Ann\u00e9e','Fin de service','Tonnage','Longueur'],stt:'Nos applications',sc:'Fermer'},
+  en:{ht:'\u2693 Ocean Liners',hs:'Legends of the Sea',tl:'List',tq:'Quiz',ta:'Our apps',bl:'Back',rl:'Historic routes',qq:'Which ocean liner is this?',qn:'Next question \u2192',qres:'Final score',qrb:'Play again',sp:['Year','End of service','Tonnage','Length'],stt:'Our apps',sc:'Close'},
+};
+function t(k){return TX[lang][k]||k;}
+
+function th(p,w){var fn=p.split('/').pop();return WM+p+'/'+w+'px-'+fn;}
+
+function buildList(){
+  var c=document.getElementById('lc');c.innerHTML='';
+  S.forEach(function(s,i){
+    var d=document.createElement('div');d.className='sitem';
+    d.addEventListener('click',function(){od(i);});
+    d.innerHTML='<div class="sthumb"><img src="'+th(s.img,120)+'" onerror="this.style.display=\'none\'" alt=""></div>'
+      +'<div style="flex:1;min-width:0"><div class="sname">'+s.name+'</div><div class="smeta">'+s.era+' \u00b7 '+s.yr+'</div></div>'
+      +'<div style="font-size:18px;flex-shrink:0">'+s.fl+'</div>';
+    c.appendChild(d);
+  });
+}
+
+window.od=function od(i){
+  var s=S[i];
+  document.getElementById('main').scrollTop=0;
+  document.getElementById('vl').style.display='none';
+  document.getElementById('vd').style.display='block';
+  var sp=t('sp'),sv=[s.yr,s.en,s.grt,s.ln],dat=s[lang];
+  var specs=sv.map(function(v,i){return '<div style="background:var(--card);padding:12px 8px;text-align:center"><div style="font-size:15px;font-weight:700;color:var(--gold)">'+v+'</div><div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;margin-top:3px">'+sp[i]+'</div></div>';}).join('');
+  document.getElementById('vd').innerHTML=
+    '<div style="padding:11px 16px;border-bottom:1px solid var(--border)"><button style="background:transparent;border:none;color:var(--gold);font-size:15px;cursor:pointer" onclick="cd()">\u2190 '+t('bl')+'</button></div>'
+    +'<img src="'+th(s.img,960)+'" onerror="this.src=\''+th(s.img,320)+'\';this.onerror=function(){this.src=\''+th(s.img,120)+'\'}" style="width:100%;height:210px;object-fit:cover;display:block;background:var(--card2)" alt="'+s.name+'">'
+    +'<div style="padding:14px 16px 12px;border-bottom:1px solid var(--border)"><div style="font-size:21px;font-weight:700;color:var(--gold2)">'+s.name+'</div><div style="font-size:12px;color:var(--text2);margin-top:4px">'+s.co+' \u00b7 '+s.fl+'</div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;margin:14px 16px;overflow:hidden">'+specs+'</div>'
+    +'<div style="padding:0 16px 10px"><span style="display:inline-block;background:#0a2540;color:#7ab0e8;font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:.8px;text-transform:uppercase">'+dat.b+'</span></div>'
+    +'<div style="padding:0 16px 14px;font-size:14px;line-height:1.75;color:var(--text)">'+dat.d+'</div>'
+    +'<div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin:0 16px 5px">'+t('rl')+'</div>'
+    +'<div style="font-size:13px;color:var(--gold);padding:0 16px 30px;line-height:1.7">'+dat.r+'</div>';
+}
+window.cd=function cd(){
+  document.getElementById('vd').style.display='none';
+  document.getElementById('vl').style.display='block';
+  document.getElementById('main').scrollTop=0;
+}
+
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5;});}
+function sq(){
+  qships=shuf(S).slice(0,10);qidx=0;qscore=0;
+  document.getElementById('qr').classList.remove('on');
+  document.getElementById('qa').style.display='block';
+  showQ();
+}
+function showQ(){
+  qans=false;
+  var s=qships[qidx];
+  document.getElementById('qn').classList.remove('on');
+  document.getElementById('qn').textContent=t('qn');
+  document.getElementById('qp').textContent=(qidx+1)+' / '+qships.length;
+  document.getElementById('qq').textContent=t('qq');
+  document.getElementById('qi').innerHTML='<img src="'+th(s.img,960)+'" onerror="this.src=\''+th(s.img,320)+'\';this.onerror=function(){this.src=\''+th(s.img,120)+'\'}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">';
+  var wrong=shuf(S.filter(function(x){return x.id!==s.id;})).slice(0,3);
+  document.getElementById('qo').innerHTML=shuf([s].concat(wrong)).map(function(o){
+    return '<button class="qopt" data-id="'+o.id+'" onclick="aq(\''+o.id+'\',\''+s.id+'\',this)">'+o.name+'</button>';
+  }).join('');
+}
+function aq(ch,co,btn){
+  if(qans)return;qans=true;
+  document.querySelectorAll('.qopt').forEach(function(b){
+    if(b.dataset.id===co)b.classList.add(ch===co?'ok':'rv');
+    else if(b===btn)b.classList.add('ko');
+  });
+  if(ch===co)qscore++;
+  document.getElementById('qn').classList.add('on');
+}
+function nq(){
+  qidx++;
+  if(qidx>=qships.length){
+    document.getElementById('qa').style.display='none';
+    document.getElementById('qr').classList.add('on');
+    document.getElementById('qs').textContent=qscore+'/'+qships.length;
+    document.getElementById('qsl').textContent=t('qres');
+    document.getElementById('qrb').textContent=t('qrb');
+  }else{showQ();}
+}
+
+function gt(tab){
+  ctab=tab;
+  ['list','quiz'].forEach(function(id){document.getElementById('v'+id[0]).style.display='none';document.getElementById('tb'+id[0]).classList.remove('on');});
+  document.getElementById('vd').style.display='none';
+  document.getElementById('vl').style.display=tab==='list'?'block':'none';
+  document.getElementById('v'+tab[0]).style.display='block';
+  document.getElementById('tb'+tab[0]).classList.add('on');
+  if(tab==='quiz'&&qships.length===0)sq();
+}
+function os(){document.getElementById('ovl').classList.add('on');}
+function cs(){document.getElementById('ovl').classList.remove('on');}
+
+function buildApps(){
+  var g=document.getElementById('ag');g.innerHTML='';
+  APPS.forEach(function(a){
+    var c=document.createElement('div');c.className='acell';
+    c.innerHTML='<img class="aico" id="ico'+a.id+'" src="" alt="'+a.n+'"><div class="albl">'+a.n+'</div>';
+    c.onclick=function(){window.open('https://apps.apple.com/app/id'+a.id,'_system');};
+    g.appendChild(c);
+    var nid=parseInt(a.id),cb='itcb'+nid;
+    window[cb]=function(d){var img=document.getElementById('ico'+a.id);if(img&&d.results&&d.results[0])img.src=d.results[0].artworkUrl60;};
+    var s=document.createElement('script');s.src='https://itunes.apple.com/lookup?id='+nid+'&callback='+cb;document.body.appendChild(s);
+  });
+}
+
+function tgl(){lang=lang==='fr'?'en':'fr';document.getElementById('lb').textContent=lang==='fr'?'\uD83C\uDDEC\uD83C\uDDE7':'\uD83C\uDDEB\uD83C\uDDF7';al();}
+function al(){
+  document.getElementById('ht').textContent=t('ht');document.getElementById('hs').textContent=t('hs');
+  document.getElementById('tl').textContent=t('tl');document.getElementById('tq').textContent=t('tq');
+  document.getElementById('ta').textContent=t('ta');document.getElementById('stt').textContent=t('stt');
+  document.getElementById('scb').textContent=t('sc');
+  if(ctab==='quiz'&&qships.length>0)showQ();
+}
+
+buildList();
+buildApps();
+</script>
+</body>
+</html>
